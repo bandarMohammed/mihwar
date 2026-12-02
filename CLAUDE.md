@@ -110,7 +110,7 @@ Project layout (T-080): npm workspaces — `apps/api` (NestJS, port 3001, `GET /
    - **Merged into the group branch, or an open Pull Request / branch by someone else:** stop and tell the person; the group leader decides.
    - **Nothing found:** go on with step 1.
 1. Read the task in `docs/tasks.md`, then its linked FR, SCR, and API operation.
-2. Check that the tasks it depends on are done.
+2. **Don't wait for the tasks it depends on** (coordinator decision, 2026-12-02). If a task in «Depends on» isn't merged yet, build against `docs/database.md` and `docs/api.md` with a temporary stub or mock data (for example a fake signed-in user, a fixed AI result, in-memory data), and mark each one `TODO(T-xxx): replace when T-xxx is merged`. Never build the other task yourself — it belongs to another member. The PR can be opened and merged right away; list its stubs in the PR description. When the real task lands, the stubs are replaced and the code is adjusted.
 3. Implement only that task. Don't add features that aren't in the task.
 4. Write or update tests for each acceptance criterion.
 5. Run tests and lint. Fix failures before finishing.
