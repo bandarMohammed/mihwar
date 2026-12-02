@@ -102,6 +102,10 @@ Approved 2026-11-22 (ADR-3001 → ADR-3007, details and reasons in `docs/tech-st
 
 ## How to work on a task
 
+0. **Check the task isn't already done or taken — before anything else.** Run `git fetch`, then look for the task ID (e.g. `T-230`) in `git log --oneline --grep "T-230" origin/main origin/<group-branch>`, in `gh pr list --state all --search "T-230"`, and in `git branch -r | grep -i "T-230"`.
+   - **Already merged into `main`:** the task is done. Don't redo it and don't change it. Changes to work that is in `main` are made **only by the coordinator** — tell the person to ask the coordinator.
+   - **Merged into the group branch, or an open Pull Request / branch by someone else:** stop and tell the person; the group leader decides.
+   - **Nothing found:** go on with step 1.
 1. Read the task in `docs/tasks.md`, then its linked FR, SCR, and API operation.
 2. Check that the tasks it depends on are done.
 3. Implement only that task. Don't add features that aren't in the task.
