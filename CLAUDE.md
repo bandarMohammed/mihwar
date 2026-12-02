@@ -75,12 +75,15 @@ Approved 2026-11-22 (ADR-3001 → ADR-3007, details and reasons in `docs/tech-st
 
 ## Commands
 
-<!-- TODO (phase 3, task T-080): fill once the project is scaffolded -->
-- Install: `TODO`
-- Run dev: `TODO`
-- Test: `TODO`
-- Lint / format: `TODO`
-- DB migrations: `TODO`
+Project layout (T-080): npm workspaces — `apps/api` (NestJS, port 3001, `GET /health`) · `apps/web` (Next.js, port 3000) · `docker-compose.yml` (db · api · web). Node 24 (`.nvmrc`).
+
+- Install: `npm install` (Node 24), then copy `.env.example` to `.env` and change the values. Never commit `.env`.
+- Run everything with Docker (one command): `docker compose up --build`
+- Run dev without Docker for the apps: `docker compose up db` then `npm run dev` (API + web with hot reload)
+- Test: `npm test` (setup checks + API unit and e2e tests)
+- Build: `npm run build`
+- Lint / format: `npm run lint` · `npm run format`
+- DB migrations: `TODO (T-001)` — the ORM / migration tool is chosen in T-001.
 
 ## Conventions
 
