@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 
-const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+// Windows checkouts (core.autocrlf) turn LF into CRLF, so normalize before matching lines.
+const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const json = (p) => JSON.parse(read(p));
 
 test('T-080: apps/web is Next.js and apps/api is NestJS (ADR-3001, ADR-3002)', () => {
