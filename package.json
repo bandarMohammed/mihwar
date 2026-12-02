@@ -1,0 +1,23 @@
+{
+  "name": "mihwar",
+  "private": true,
+  "description": "Mihwar (محور) — Wasl, Operational Brain and Ask AI",
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,magenta \"npm run start:dev -w @mihwar/api\" \"npm run dev -w @mihwar/web\"",
+    "build": "npm run build -w @mihwar/api && npm run build -w @mihwar/web",
+    "test": "node --test \"tests/**/*.test.mjs\" && npm run test -w @mihwar/api && npm run test:e2e -w @mihwar/api",
+    "lint": "npm run lint -w @mihwar/api && npm run lint -w @mihwar/web",
+    "format": "prettier --write \"apps/*/src/**/*.{ts,tsx,css}\" \"apps/api/test/**/*.ts\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "prettier": "^3.4.2"
+  }
+}
