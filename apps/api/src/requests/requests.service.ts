@@ -87,9 +87,11 @@ export class RequestsService {
     user: AuthenticatedUser,
     requestId: string,
   ): Promise<{ items: RequestHistoryItem[] }> {
-    await this.loadOwnRequest(user, requestId); // same permission as getRequest
+    const record = await this.loadOwnRequest(user, requestId); // same permission as getRequest
     const rows = await this.repository.findHistory(requestId);
-    return { items: rows.map(toHistoryItem) };
+    return {
+      items: rows.map((h) => toHistoryItem(h, user, record.departmentName)),
+    };
   }
 
   private async loadOwnRequest(
@@ -171,17 +173,27 @@ function toEmployeeView(r: RequestRecord): EmployeeRequestView {
   };
 }
 
-// ⚠️ Open question: `changedBy` shows the name of the person who changed the status
-// (docs/api.md, AC-216), which tells the employee who handles the request — while
-// AC-215 hides the handler. Implemented as written; the coordinator should decide.
+// `changedBy` for the Employee (coordinator decision, 2026-12-03): the name of the
+// handling department, never the person who handles the request, so AC-215 (no
+// handler shown) and AC-216 (changedBy or «النظام») both hold. The employee's own
+// change (for example closing the request) shows the employee's own name.
 const SYSTEM_NAME_AR = 'النظام';
 
-function toHistoryItem(h: StatusHistoryRecord): RequestHistoryItem {
+function toHistoryItem(
+  h: StatusHistoryRecord,
+  viewer: AuthenticatedUser,
+  departmentName: string,
+): RequestHistoryItem {
+  let changedBy = SYSTEM_NAME_AR;
+  if (h.changedBy) {
+    changedBy =
+      h.changedBy.userId === viewer.userId ? h.changedBy.name : departmentName;
+  }
   return {
     oldStatus: h.oldStatus,
     newStatus: h.newStatus,
     changedAt: h.changedAt.toISOString(),
-    changedBy: h.changedBy?.name ?? SYSTEM_NAME_AR,
+    changedBy,
     note: h.note,
   };
 }

@@ -277,15 +277,20 @@ describe('RequestsService (T-203)', () => {
       ]);
     });
 
-    it('T-203 AC-216: changedBy is the user name, or «النظام» when the system changed it', async () => {
+    it("T-203 AC-216: changedBy is the department name, the employee's own name for their own change, or «النظام»", async () => {
       const { items } = await service.getRequestHistory(SARA, r3.requestId);
       expect(items.map((i) => i.changedBy)).toEqual([
         'النظام',
-        'خالد',
-        'خالد',
+        'الموارد البشرية',
+        'الموارد البشرية',
         'سارة',
       ]);
       expect(items[0].note).toBeNull();
+    });
+
+    it('T-203 AC-215: the history never shows the name of the person who handles the request', async () => {
+      const { items } = await service.getRequestHistory(SARA, r3.requestId);
+      expect(JSON.stringify(items)).not.toContain('خالد');
     });
 
     it('T-203 AC-216: same permission as getRequest — another employee request is not readable', async () => {

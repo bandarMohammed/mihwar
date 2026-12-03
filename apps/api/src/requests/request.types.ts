@@ -85,7 +85,7 @@ export interface RequestHistoryItem {
   oldStatus: RequestStatus | null;
   newStatus: RequestStatus;
   changedAt: string;
-  changedBy: string; // the user's name, or «النظام» when the system changed it
+  changedBy: string; // the department's name, the employee's own name for their own change, or «النظام»
   note: string | null;
 }
 
