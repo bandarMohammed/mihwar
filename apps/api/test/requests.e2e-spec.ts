@@ -12,6 +12,26 @@ const KHALID = STUB_USERS[2].userId;
 const OTHERS_REQUEST = STUB_REQUESTS[3].requestId; // belongs to Omar
 const SARAS_REQUEST = STUB_REQUESTS[1].requestId; // has priority, assignee, aiDecision
 
+// Shapes of the response bodies, so the tests read typed values instead of `any`.
+interface ListBody {
+  items: { requestId: string; createdAt: string }[];
+  total: number;
+}
+interface ErrorBody {
+  code?: string;
+  messageAr?: string;
+}
+interface RequestBody {
+  requestId: string;
+  documents: unknown[];
+  priority?: unknown;
+  assignee?: unknown;
+  aiDecision?: unknown;
+}
+interface HistoryBody {
+  items: { newStatus: string; changedBy: string }[];
+}
+
 describe('Requests API (e2e) — T-203', () => {
   let app: INestApplication<App>;
 
@@ -32,10 +52,11 @@ describe('Requests API (e2e) — T-203', () => {
       .get('/requests/mine')
       .set('x-stub-user-id', SARA)
       .expect(200);
-    const ids = res.body.items.map((i: { requestId: string }) => i.requestId);
+    const body = res.body as ListBody;
+    const ids = body.items.map((i) => i.requestId);
     expect(ids).not.toContain(OTHERS_REQUEST);
-    expect(res.body.total).toBe(3);
-    const dates = res.body.items.map((i: { createdAt: string }) => i.createdAt);
+    expect(body.total).toBe(3);
+    const dates = body.items.map((i) => i.createdAt);
     expect(dates).toEqual([...dates].sort().reverse());
   });
 
@@ -44,8 +65,9 @@ describe('Requests API (e2e) — T-203', () => {
       .get('/requests/mine?status=done')
       .set('x-stub-user-id', SARA)
       .expect(400);
-    expect(res.body.code).toBeDefined();
-    expect(res.body.messageAr).toBeDefined();
+    const body = res.body as ErrorBody;
+    expect(body.code).toBeDefined();
+    expect(body.messageAr).toBeDefined();
   });
 
   it('T-203 AC-214: GET /requests/:id returns my request with documents[]', async () => {
@@ -53,8 +75,9 @@ describe('Requests API (e2e) — T-203', () => {
       .get(`/requests/${SARAS_REQUEST}`)
       .set('x-stub-user-id', SARA)
       .expect(200);
-    expect(res.body.requestId).toBe(SARAS_REQUEST);
-    expect(res.body.documents).toHaveLength(1);
+    const body = res.body as RequestBody;
+    expect(body.requestId).toBe(SARAS_REQUEST);
+    expect(body.documents).toHaveLength(1);
   });
 
   it('T-203 AC-214: another employee request answers 404 and leaks nothing', async () => {
@@ -81,9 +104,10 @@ describe('Requests API (e2e) — T-203', () => {
       .get(`/requests/${SARAS_REQUEST}`)
       .set('x-stub-user-id', SARA)
       .expect(200);
-    expect(res.body.priority).toBeUndefined();
-    expect(res.body.assignee).toBeUndefined();
-    expect(res.body.aiDecision).toBeUndefined();
+    const body = res.body as RequestBody;
+    expect(body.priority).toBeUndefined();
+    expect(body.assignee).toBeUndefined();
+    expect(body.aiDecision).toBeUndefined();
   });
 
   it('T-203 AC-216: GET /requests/:id/history lists the status changes, oldest first', async () => {
@@ -91,10 +115,9 @@ describe('Requests API (e2e) — T-203', () => {
       .get(`/requests/${SARAS_REQUEST}/history`)
       .set('x-stub-user-id', SARA)
       .expect(200);
-    expect(
-      res.body.items.map((i: { newStatus: string }) => i.newStatus),
-    ).toEqual(['new', 'in_progress']);
-    expect(res.body.items[0].changedBy).toBe('النظام');
+    const body = res.body as HistoryBody;
+    expect(body.items.map((i) => i.newStatus)).toEqual(['new', 'in_progress']);
+    expect(body.items[0].changedBy).toBe('النظام');
   });
 
   it('T-203 AC-217: a request cannot be deleted — there is no delete route', () => {

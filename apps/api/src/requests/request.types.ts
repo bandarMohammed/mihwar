@@ -12,10 +12,7 @@ export type RequestStatus = (typeof REQUEST_STATUSES)[number];
 export type RequestType = 'request' | 'complaint';
 
 export type RoleName =
-  | 'employee'
-  | 'department_manager'
-  | 'top_management'
-  | 'system_administrator';
+  'employee' | 'department_manager' | 'top_management' | 'system_administrator';
 
 /** The signed-in user, taken from the session (never from the request body or query). */
 export interface AuthenticatedUser {
