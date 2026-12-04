@@ -15,7 +15,10 @@ export const DEFAULT_ERRORS: Record<number, ErrorBody> = {
   500: { code: 'INTERNAL_ERROR', messageAr: 'خطأ في الخادم' },
 };
 
-const GENERIC_4XX: ErrorBody = { code: 'REQUEST_ERROR', messageAr: 'طلب غير صحيح' };
+const GENERIC_4XX: ErrorBody = {
+  code: 'REQUEST_ERROR',
+  messageAr: 'طلب غير صحيح',
+};
 
 /** Throw this from any operation. Other tasks pass their own code, e.g. WEAK_PASSWORD. */
 export class ApiError extends Error {
@@ -32,11 +35,20 @@ export class ApiError extends Error {
   }
 }
 
+function isErrorBody(value: unknown): value is ErrorBody {
+  if (typeof value !== 'object' || value === null) return false;
+  const v = value as Record<string, unknown>;
+  return typeof v.code === 'string' && typeof v.messageAr === 'string';
+}
+
 /**
  * Turns anything that was thrown into `{ status, body }`.
  * Unknown errors become 500 and never leak their message or stack to the client.
  */
-export function toErrorResponse(exception: unknown): { status: number; body: ErrorBody } {
+export function toErrorResponse(exception: unknown): {
+  status: number;
+  body: ErrorBody;
+} {
   if (exception instanceof ApiError) {
     return {
       status: exception.status,
@@ -44,10 +56,22 @@ export function toErrorResponse(exception: unknown): { status: number; body: Err
     };
   }
   // Nest's HttpException (e.g. NotFoundException, body-parser 400) — detected without importing Nest.
-  const maybeHttp = exception as { getStatus?: () => number } | null;
+  const maybeHttp = exception as {
+    getStatus?: () => number;
+    getResponse?: () => unknown;
+  } | null;
   if (maybeHttp && typeof maybeHttp.getStatus === 'function') {
     const status = maybeHttp.getStatus();
     if (status >= 400 && status < 500) {
+      // An HttpException that already carries { code, messageAr } keeps them
+      // (for example the operation-specific errors of T-203).
+      const own =
+        typeof maybeHttp.getResponse === 'function'
+          ? maybeHttp.getResponse()
+          : undefined;
+      if (isErrorBody(own)) {
+        return { status, body: { code: own.code, messageAr: own.messageAr } };
+      }
       return { status, body: DEFAULT_ERRORS[status] ?? GENERIC_4XX };
     }
   }

@@ -15,12 +15,16 @@ export interface Page<T> {
 
 function toInteger(value: unknown): number | null {
   if (typeof value === 'number') return Number.isInteger(value) ? value : null;
-  if (typeof value === 'string' && /^-?\d+$/.test(value.trim())) return Number(value);
+  if (typeof value === 'string' && /^-?\d+$/.test(value.trim()))
+    return Number(value);
   return null;
 }
 
 /** Reads `page` and `pageSize` from a query. Missing → defaults. Invalid → 400. */
-export function parsePagination(query: { page?: unknown; pageSize?: unknown }): {
+export function parsePagination(query: {
+  page?: unknown;
+  pageSize?: unknown;
+}): {
   page: number;
   pageSize: number;
 } {
@@ -30,7 +34,11 @@ export function parsePagination(query: { page?: unknown; pageSize?: unknown }): 
   if (query.page !== undefined && query.page !== '') {
     const n = toInteger(query.page);
     if (n === null || n < 1) {
-      throw new ApiError(400, 'VALIDATION_ERROR', 'رقم الصفحة يجب أن يكون عددًا صحيحًا من 1 فأكثر');
+      throw new ApiError(
+        400,
+        'VALIDATION_ERROR',
+        'رقم الصفحة يجب أن يكون عددًا صحيحًا من 1 فأكثر',
+      );
     }
     page = n;
   }
@@ -49,6 +57,11 @@ export function parsePagination(query: { page?: unknown; pageSize?: unknown }): 
 }
 
 /** Every `list…` operation answers with this shape. An empty list is a normal 200. */
-export function paginated<T>(items: T[], total: number, page: number, pageSize: number): Page<T> {
+export function paginated<T>(
+  items: T[],
+  total: number,
+  page: number,
+  pageSize: number,
+): Page<T> {
   return { items, total, page, pageSize };
 }

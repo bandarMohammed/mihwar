@@ -1,10 +1,16 @@
+import { HttpException } from '@nestjs/common';
 import { ApiError, toErrorResponse } from './api-error';
 
 describe('T-002: error answers (AC-005)', () => {
   it('T-002: AC-005 an ApiError keeps its own code and Arabic message', () => {
-    const r = toErrorResponse(new ApiError(400, 'WEAK_PASSWORD', 'كلمة المرور ضعيفة'));
+    const r = toErrorResponse(
+      new ApiError(400, 'WEAK_PASSWORD', 'كلمة المرور ضعيفة'),
+    );
     expect(r.status).toBe(400);
-    expect(r.body).toEqual({ code: 'WEAK_PASSWORD', messageAr: 'كلمة المرور ضعيفة' });
+    expect(r.body).toEqual({
+      code: 'WEAK_PASSWORD',
+      messageAr: 'كلمة المرور ضعيفة',
+    });
   });
 
   it.each([400, 401, 403, 404, 409])(
@@ -24,8 +30,23 @@ describe('T-002: error answers (AC-005)', () => {
     expect(r.body.messageAr).toMatch(/[\u0600-\u06FF]/);
   });
 
+  it('T-002: AC-005 an HttpException that already carries code + messageAr keeps them', () => {
+    const r = toErrorResponse(
+      new HttpException(
+        { code: 'REQUEST_NOT_FOUND', messageAr: 'الطلب غير موجود' },
+        404,
+      ),
+    );
+    expect(r).toEqual({
+      status: 404,
+      body: { code: 'REQUEST_NOT_FOUND', messageAr: 'الطلب غير موجود' },
+    });
+  });
+
   it('T-002: AC-005 an unknown error becomes 500 and leaks nothing', () => {
-    const r = toErrorResponse(new Error('SELECT * FROM users failed at db.ts:12'));
+    const r = toErrorResponse(
+      new Error('SELECT * FROM users failed at db.ts:12'),
+    );
     expect(r.status).toBe(500);
     expect(JSON.stringify(r.body)).not.toContain('SELECT');
     expect(r.body.code).toBe('INTERNAL_ERROR');

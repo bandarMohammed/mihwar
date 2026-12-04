@@ -6,7 +6,11 @@ const ISO_8601 =
   /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,9})?)?(Z|[+-]\d{2}:\d{2})?)?$/;
 
 function invalid(field: string): ApiError {
-  return new ApiError(400, 'VALIDATION_ERROR', `التاريخ في الحقل ${field} يجب أن يكون بصيغة ISO 8601`);
+  return new ApiError(
+    400,
+    'VALIDATION_ERROR',
+    `التاريخ في الحقل ${field} يجب أن يكون بصيغة ISO 8601`,
+  );
 }
 
 /**
@@ -23,7 +27,15 @@ export function parseIsoDate(value: unknown, field: string): Date {
   const minute = m[5] === undefined ? 0 : Number(m[5]);
   const second = m[6] === undefined ? 0 : Number(m[6]);
   const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
-  if (month < 1 || month > 12 || day < 1 || day > daysInMonth || hour > 23 || minute > 59 || second > 59) {
+  if (
+    month < 1 ||
+    month > 12 ||
+    day < 1 ||
+    day > daysInMonth ||
+    hour > 23 ||
+    minute > 59 ||
+    second > 59
+  ) {
     throw invalid(field);
   }
 
@@ -35,11 +47,24 @@ export function parseIsoDate(value: unknown, field: string): Date {
 }
 
 /** Reads optional `from` / `to`. `from` after `to` → 400. */
-export function parseDateRange(query: { from?: unknown; to?: unknown }): { from?: Date; to?: Date } {
-  const from = query.from === undefined || query.from === '' ? undefined : parseIsoDate(query.from, 'from');
-  const to = query.to === undefined || query.to === '' ? undefined : parseIsoDate(query.to, 'to');
+export function parseDateRange(query: { from?: unknown; to?: unknown }): {
+  from?: Date;
+  to?: Date;
+} {
+  const from =
+    query.from === undefined || query.from === ''
+      ? undefined
+      : parseIsoDate(query.from, 'from');
+  const to =
+    query.to === undefined || query.to === ''
+      ? undefined
+      : parseIsoDate(query.to, 'to');
   if (from && to && from.getTime() > to.getTime()) {
-    throw new ApiError(400, 'VALIDATION_ERROR', 'تاريخ البداية يجب ألا يكون بعد تاريخ النهاية');
+    throw new ApiError(
+      400,
+      'VALIDATION_ERROR',
+      'تاريخ البداية يجب ألا يكون بعد تاريخ النهاية',
+    );
   }
   return { from, to };
 }
