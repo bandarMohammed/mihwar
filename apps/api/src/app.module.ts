@@ -4,9 +4,10 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AllExceptionsFilter } from './common/all-exceptions.filter';
 import { RequestsModule } from './requests/requests.module';
+import { RolesModule } from './roles/roles.module';
 
 @Module({
-  imports: [RequestsModule],
+  imports: [RequestsModule, RolesModule],
   controllers: [AppController],
   providers: [
     AppService,
