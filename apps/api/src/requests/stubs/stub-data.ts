@@ -27,6 +27,13 @@ export const STUB_USERS: AuthenticatedUser[] = [
     role: 'department_manager',
     departmentId: '00000000-0000-4000-8000-0000000000d2',
   },
+  // Added by T-204 for the Top Management summary of the status report.
+  {
+    userId: '00000000-0000-4000-8000-0000000000c1',
+    name: 'نورة (الإدارة العليا)',
+    role: 'top_management',
+    departmentId: null,
+  },
 ];
 
 const SARA = STUB_USERS[0];
