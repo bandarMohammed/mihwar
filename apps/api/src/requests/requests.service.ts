@@ -161,7 +161,7 @@ function toListItem(r: RequestRecord): EmployeeRequestListItem {
   };
 }
 
-function toEmployeeView(r: RequestRecord): EmployeeRequestView {
+export function toEmployeeView(r: RequestRecord): EmployeeRequestView {
   return {
     ...toListItem(r),
     description: r.description,
@@ -179,7 +179,7 @@ function toEmployeeView(r: RequestRecord): EmployeeRequestView {
 // change (for example closing the request) shows the employee's own name.
 const SYSTEM_NAME_AR = 'النظام';
 
-function toHistoryItem(
+export function toHistoryItem(
   h: StatusHistoryRecord,
   viewer: AuthenticatedUser,
   departmentName: string,
